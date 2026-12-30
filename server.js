@@ -7,6 +7,7 @@ const sequelize = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
 const academicRoutes = require('./routes/academicRoutes');
 const userProfileRoutes = require('./routes/userProfileRoutes');
+const classRoutes = require('./routes/classRoutes');
 
 // register all models b4 sequelize.sync()
 require('./models/School');
@@ -16,6 +17,10 @@ require('./models/Term');
 require('./models/Subject');
 require('./models/Staff');
 require('./models/Student');
+require('./models/ClassLevel');
+require('./models/ClassArm');
+require('./models/StudentEnrollment');
+require('./models/ClassSubject');
 
 const app = express();
 
@@ -27,6 +32,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/academics', academicRoutes);
 app.use('/api/profiles', userProfileRoutes);
+app.use('/api/classes', classRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Multi-Tenant School SaaS API is running...' });
