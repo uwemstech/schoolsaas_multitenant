@@ -3,7 +3,19 @@ const cors = require('cors');
 require('dotenv').config();
 
 const sequelize = require('./config/database');
+// import routes
 const authRoutes = require('./routes/authRoutes');
+const academicRoutes = require('./routes/academicRoutes');
+const userProfileRoutes = require('./routes/userProfileRoutes');
+
+// register all models b4 sequelize.sync()
+require('./models/School');
+require('./models/User');
+require('./models/AcademicSession');
+require('./models/Term');
+require('./models/Subject');
+require('./models/Staff');
+require('./models/Student');
 
 const app = express();
 
@@ -11,8 +23,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// routes
+// mount routes
 app.use('/api/auth', authRoutes);
+app.use('/api/academics', academicRoutes);
+app.use('/api/profiles', userProfileRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Multi-Tenant School SaaS API is running...' });
