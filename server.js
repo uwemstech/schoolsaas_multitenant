@@ -8,6 +8,9 @@ const authRoutes = require('./routes/authRoutes');
 const academicRoutes = require('./routes/academicRoutes');
 const userProfileRoutes = require('./routes/userProfileRoutes');
 const classRoutes = require('./routes/classRoutes');
+const parentRoutes = require('./routes/parentRoutes');
+const billingRoutes = require('./routes/billingRoutes');
+const resultRoutes = require('./routes/resultRoutes');
 
 // register all models b4 sequelize.sync()
 require('./models/School');
@@ -21,6 +24,13 @@ require('./models/ClassLevel');
 require('./models/ClassArm');
 require('./models/StudentEnrollment');
 require('./models/ClassSubject');
+require('./models/Parent');
+require('./models/ParentStudent');
+require('./models/FeeStructure');
+require('./models/Invoice');
+require('./models/Payment');
+require('./models/Result');
+require('./models/TermReportSummary');
 
 const app = express();
 
@@ -33,6 +43,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/academics', academicRoutes);
 app.use('/api/profiles', userProfileRoutes);
 app.use('/api/classes', classRoutes);
+app.use('/api/parents', parentRoutes);
+app.use('/api/billing', billingRoutes);
+app.use('/api/results', resultRoutes);
+
 
 app.get('/', (req, res) => {
   res.json({ message: 'Multi-Tenant School SaaS API is running...' });
