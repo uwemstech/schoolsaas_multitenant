@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const sequelize = require('../config/database');
 const User = require('../models/User');
-const Parent = require('../models/Parent');
+const Parent = require('../models/Parents');
 const Student = require('../models/Student');
 const ParentStudent = require('../models/ParentStudent');
 const StudentEnrollment = require('../models/StudentEnrollment');
@@ -152,5 +152,25 @@ exports.getMyChildren = async (req, res) => {
   } catch (error) {
     console.error('Get Children Error:', error);
     return res.status(500).json({ message: 'Error fetching children.' });
+  }
+};
+
+exports.getAllParents = async (req, res) => {
+  try {
+    const parents = await Parent.findAll({
+      where: { school_id: req.user.schoolId },
+      include: [
+        { model: User, attributes: ['id', 'first_name', 'last_name', 'email'] },
+        {
+          model: Student,
+          through: { attributes: ['relationship'] },
+          include: [{ model: User, attributes: ['first_name', 'last_name'] }],
+        },
+      ],
+      order: [['createdAt', 'DESC']],
+    });
+    return res.status(200).json({ parents });
+  } catch (error) {
+    return res.status(500).json({ message: 'Error fetching parents.' });
   }
 };

@@ -1,7 +1,7 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 const School = require('./School');
-const Parent = require('./Parent');
+const Parent = require('./Parents');
 const Student = require('./Student');
 
 const ParentStudent = sequelize.define('ParentStudent', {

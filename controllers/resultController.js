@@ -2,15 +2,14 @@ const sequelize = require('../config/database');
 const Result = require('../models/Result');
 const TermReportSummary = require('../models/TermReportSummary');
 const School = require('../models/School');
-const Student = require('./models/Student');
+const Student = require('../models/Student');
 const User = require('../models/User');
 const ClassArm = require('../models/ClassArm');
 const ClassLevel = require('../models/ClassLevel');
 const Subject = require('../models/Subject');
 const Term = require('../models/Term');
 const AcademicSession = require('../models/AcademicSession');
-const Attendance = require('../models/Attendance');
-const Parent = require('../models/Parent');
+const Parent = require('../models/Parents');
 const ParentStudent = require('../models/ParentStudent');
 const Invoice = require('../models/Invoice');
 
@@ -282,7 +281,6 @@ exports.getStudentReportCard = async (req, res) => {
         attributes: ['id', 'admission_number', 'middle_name', 'gender'],
         include: [{ model: User, attributes: ['first_name', 'last_name'] }],
       }),
-      Attendance.findAll({ where: { school_id, student_id: studentId, term_id } }),
     ]);
 
     const attendanceSummary = {
@@ -306,7 +304,6 @@ exports.getStudentReportCard = async (req, res) => {
         is_published: summary.is_published,
         published_at: summary.published_at,
       },
-      attendance: attendanceSummary,
       fee_status: invoice ? invoice.status : 'no_invoice',
       subjects: subjectResults,
     });

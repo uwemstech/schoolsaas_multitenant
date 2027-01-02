@@ -8,7 +8,7 @@ const ClassArm = require('../models/ClassArm');
 const ClassLevel = require('../models/ClassLevel');
 const Term = require('../models/Term');
 const User = require('../models/User');
-const Parent = require('../models/Parent');
+const Parent = require('../models/Parents');
 const ParentStudent = require('../models/ParentStudent');
 
 const generateRef = (prefix) => {

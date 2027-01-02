@@ -8,5 +8,6 @@ router.use(authenticate);
 router.post('/', authorizeRoles('school_admin'), parentController.createParent);
 router.post('/link-child', authorizeRoles('school_admin'), parentController.linkChildToParent);
 router.get('/my-children', authorizeRoles('parent'), parentController.getMyChildren);
+router.get('/', authorizeRoles('school_admin'), parentController.getAllParents);
 
 module.exports = router;

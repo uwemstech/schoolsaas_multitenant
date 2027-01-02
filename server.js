@@ -24,7 +24,7 @@ require('./models/ClassLevel');
 require('./models/ClassArm');
 require('./models/StudentEnrollment');
 require('./models/ClassSubject');
-require('./models/Parent');
+require('./models/Parents');
 require('./models/ParentStudent');
 require('./models/FeeStructure');
 require('./models/Invoice');
