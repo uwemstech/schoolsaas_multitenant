@@ -12,6 +12,7 @@ router.get('/staff', authorizeRoles('school_admin'), userProfileController.getAl
 // Student Registration
 router.post('/students', authorizeRoles('school_admin'), userProfileController.registerStudent);
 router.get('/students', authorizeRoles('school_admin', 'teacher'), userProfileController.getAllStudents);
+router.get('/students/me', authorizeRoles('student'), userProfileController.getMyStudentDashboard);
 
 const { checkActiveSubscription, checkPlanQuota } = require('../middleware/subscriptionMiddleware');
 

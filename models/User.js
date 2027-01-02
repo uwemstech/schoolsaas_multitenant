@@ -10,7 +10,7 @@ const User = sequelize.define('User', {
   },
   school_id: {
     type: DataTypes.UUID,
-    allowNull: false,
+    allowNull: true,
     references: {
       model: School,
       key: 'id',
@@ -35,9 +35,8 @@ const User = sequelize.define('User', {
     allowNull: false,
   },
   role: {
-    type: DataTypes.ENUM('school_admin', 'teacher', 'student', 'parent'),
-    defaultValue: 'school_admin',
-    allowNull: false,
+    type: DataTypes.ENUM('platform_owner', 'school_admin', 'teacher', 'student', 'parent'),
+    defaultValue: 'school_admin'
   },
 }, {
   tableName: 'users',

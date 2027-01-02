@@ -125,7 +125,11 @@ exports.login = async (req, res) => {
     }
 
     // 2. Check if the school's subscription/account is active
-    if (user.School.status !== 'active') {
+
+
+    // HERE ********************************************** //
+    if (user.School && user.School.status !== 'active'){
+    // if (user.School.status !== 'active') {
       return res.status(403).json({ message: 'Your school account is currently suspended.' });
     }
 

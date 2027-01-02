@@ -9,6 +9,7 @@ const AcademicSession = require('../models/AcademicSession');
 const ClassLevel = require('../models/ClassLevel');
 const ClassArm = require('../models/ClassArm');
 const Subject = require('../models/Subject');
+const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
 // Helper: Get price and days for a plan + cycle
@@ -90,6 +91,22 @@ exports.seedPlans = async () => {
     },
   ]);
   console.log('Plan A and Plan B seeded.');
+
+  // Call inside seedPlans() in controllers/subscriptionController.js:
+  const ownerEmail = process.env.PLATFORM_OWNER_EMAIL || 'owner@schoolsaas.com';
+  const existingOwner = await User.findOne({ where: { email: ownerEmail } });
+  if (!existingOwner) {
+    const password_hash = await bcrypt.hash(process.env.PLATFORM_OWNER_PASSWORD || 'Owner123!', 10);
+    await User.create({
+      school_id: null,
+      first_name: 'Platform',
+      last_name: 'Owner',
+      email: ownerEmail,
+      password_hash,
+      role: 'platform_owner',
+    });
+    console.log(`Platform Owner seeded: ${ownerEmail}`);
+  }
 };
 
 // 2. Public: Get Plans
@@ -256,5 +273,92 @@ exports.submitBankTransferProof = async (req, res) => {
       return res.status(400).json({ message: 'This bank transfer reference was already submitted.' });
     }
     return res.status(500).json({ message: 'Error submitting transfer proof.' });
+  }
+};
+
+const School = require('../models/School');
+
+// 6. Platform Owner: List all schools & pending/recent subscription payments
+exports.getPlatformOverview = async (req, res) => {
+  try {
+    const [schools, payments] = await Promise.all([
+      School.findAll({
+        include: [
+          {
+            model: SchoolSubscription,
+            include: [{ model: SubscriptionPlan, attributes: ['name'] }],
+          },
+        ],
+        order: [['createdAt', 'DESC']],
+      }),
+      SubscriptionPayment.findAll({
+        include: [
+          { model: School, attributes: ['id', 'name', 'email', 'phone'] },
+          { model: SubscriptionPlan, attributes: ['id', 'name'] },
+        ],
+        order: [['createdAt', 'DESC']],
+      }),
+    ]);
+
+    return res.status(200).json({ schools, payments });
+  } catch (error) {
+    console.error('Platform Overview Error:', error);
+    return res.status(500).json({ message: 'Error loading platform overview.' });
+  }
+};
+
+// 7. Platform Owner: Approve or Reject Offline Bank Transfer Proof
+exports.reviewBankTransfer = async (req, res) => {
+  const t = await sequelize.transaction();
+  try {
+    const { paymentId } = req.params;
+    const { action } = req.body; // 'approve' | 'reject'
+
+    const payment = await SubscriptionPayment.findByPk(paymentId, {
+      include: [{ model: SubscriptionPlan }],
+      transaction: t,
+    });
+
+    if (!payment) {
+      await t.rollback();
+      return res.status(404).json({ message: 'Payment record not found.' });
+    }
+
+    if (payment.status !== 'pending_review') {
+      await t.rollback();
+      return res.status(400).json({ message: `Payment is already ${payment.status}.` });
+    }
+
+    if (action === 'reject') {
+      payment.status = 'rejected';
+      await payment.save({ transaction: t });
+      await t.commit();
+      return res.status(200).json({ message: 'Bank transfer rejected.' });
+    }
+
+    // Approve & Activate School Subscription
+    const cycleInfo = getCycleDetails(payment.SubscriptionPlan, payment.billing_cycle);
+    payment.status = 'verified';
+    payment.verified_at = new Date();
+    await payment.save({ transaction: t });
+
+    await activateSubscriptionRecord(
+      {
+        school_id: payment.school_id,
+        plan_id: payment.plan_id,
+        billing_cycle: payment.billing_cycle,
+        days: cycleInfo ? cycleInfo.days : 30,
+      },
+      t
+    );
+
+    await t.commit();
+    return res.status(200).json({
+      message: `Transfer approved! ${payment.SubscriptionPlan.name} activated for school.`,
+    });
+  } catch (error) {
+    await t.rollback();
+    console.error('Review Transfer Error:', error);
+    return res.status(500).json({ message: 'Error reviewing transfer.' });
   }
 };

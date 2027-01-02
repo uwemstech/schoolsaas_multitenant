@@ -4,6 +4,13 @@ const User = require('../models/User');
 const Staff = require('../models/Staff');
 const Student = require('../models/Student');
 
+const StudentEnrollment = require('../models/StudentEnrollment');
+const ClassArm = require('../models/ClassArm');
+const ClassLevel = require('../models/ClassLevel');
+const AcademicSession = require('../models/AcademicSession');
+const Invoice = require('../models/Invoice');
+const Term = require('../models/Term');
+
 // --- 1. ONBOARD STAFF (TEACHER) ---
 exports.onboardStaff = async (req, res) => {
   const t = await sequelize.transaction();
@@ -251,5 +258,37 @@ exports.createSubAdmin = async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({ message: 'Error creating sub-admin.' });
+  }
+};
+
+exports.getMyStudentDashboard = async (req, res) => {
+  try {
+    const school_id = req.user.schoolId;
+    const student = await Student.findOne({
+      where: { user_id: req.user.userId, school_id },
+      include: [
+        { model: User, attributes: ['first_name', 'last_name', 'email'] },
+        {
+          model: StudentEnrollment,
+          include: [
+            {
+              model: ClassArm,
+              attributes: ['id', 'name'],
+              include: [{ model: ClassLevel, attributes: ['id', 'name'] }],
+            },
+            { model: AcademicSession, attributes: ['id', 'name'] },
+          ],
+        },
+        {
+          model: Invoice,
+          include: [{ model: Term, attributes: ['id', 'name'] }],
+        },
+      ],
+    });
+
+    if (!student) return res.status(404).json({ message: 'Student profile not found.' });
+    return res.status(200).json({ student });
+  } catch (error) {
+    return res.status(500).json({ message: 'Error loading student dashboard.' });
   }
 };
