@@ -275,19 +275,13 @@ exports.getStudentReportCard = async (req, res) => {
     });
 
     // Fetch school branding & student bio
-    const [school, student, attendanceRecords] = await Promise.all([
+    const [school, student] = await Promise.all([
       School.findByPk(school_id, { attributes: ['name', 'email', 'phone', 'address'] }),
       Student.findByPk(studentId, {
         attributes: ['id', 'admission_number', 'middle_name', 'gender'],
         include: [{ model: User, attributes: ['first_name', 'last_name'] }],
       }),
     ]);
-
-    const attendanceSummary = {
-      days_opened: attendanceRecords.length,
-      days_present: attendanceRecords.filter((a) => a.status === 'present' || a.status === 'late').length,
-      days_absent: attendanceRecords.filter((a) => a.status === 'absent').length,
-    };
 
     return res.status(200).json({
       school,
