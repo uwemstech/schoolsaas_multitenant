@@ -218,3 +218,38 @@ exports.getAllStudents = async (req, res) => {
     return res.status(500).json({ message: 'Error fetching students.' });
   }
 };
+
+// Add to controllers/userProfileController.js
+exports.createSubAdmin = async (req, res) => {
+  try {
+    const school_id = req.user.schoolId;
+    const { first_name, last_name, email, password } = req.body;
+
+    const existing = await User.findOne({ where: { email } });
+    if (existing) return res.status(400).json({ message: 'Email is already registered.' });
+
+    const salt = await bcrypt.genSalt(10);
+    const password_hash = await bcrypt.hash(password || 'Admin123!', salt);
+
+    const subAdmin = await User.create({
+      school_id,
+      first_name,
+      last_name,
+      email,
+      password_hash,
+      role: 'school_admin',
+    });
+
+    return res.status(201).json({
+      message: 'Sub-admin account created successfully.',
+      admin: {
+        id: subAdmin.id,
+        first_name: subAdmin.first_name,
+        last_name: subAdmin.last_name,
+        email: subAdmin.email,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Error creating sub-admin.' });
+  }
+};
